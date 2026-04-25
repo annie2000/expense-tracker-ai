@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useExpenses } from "@/hooks/useExpenses";
-import { exportToCSV } from "@/lib/storage";
 import ExpenseForm from "@/components/ExpenseForm";
 import ExpenseList from "@/components/ExpenseList";
 import Dashboard from "@/components/Dashboard";
+import ExportModal from "@/components/ExportModal";
 
 type Tab = "dashboard" | "expenses" | "add";
 
@@ -14,6 +14,7 @@ export default function Home() {
     useExpenses();
   const [tab, setTab] = useState<Tab>("dashboard");
   const [toast, setToast] = useState<string | null>(null);
+  const [showExport, setShowExport] = useState(false);
 
   function showToast(msg: string) {
     setToast(msg);
@@ -43,26 +44,13 @@ export default function Home() {
           <div className="flex items-center gap-2">
             {expenses.length > 0 && (
               <button
-                onClick={() => {
-                  exportToCSV(expenses);
-                  showToast("CSV exported!");
-                }}
+                onClick={() => setShowExport(true)}
                 className="hidden sm:flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors"
               >
-                <svg
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                  />
+                <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
-                Export CSV
+                Export
               </button>
             )}
           </div>
@@ -95,7 +83,9 @@ export default function Home() {
       </nav>
 
       <main className="mx-auto max-w-5xl px-4 py-6">
-        {tab === "dashboard" && <Dashboard expenses={expenses} />}
+        {tab === "dashboard" && (
+          <Dashboard expenses={expenses} onExport={() => setShowExport(true)} />
+        )}
 
         {tab === "expenses" && (
           <ExpenseList
@@ -133,10 +123,7 @@ export default function Home() {
       {expenses.length > 0 && (
         <div className="sm:hidden fixed bottom-20 right-4 z-30">
           <button
-            onClick={() => {
-              exportToCSV(expenses);
-              showToast("CSV exported!");
-            }}
+            onClick={() => setShowExport(true)}
             className="flex h-10 w-10 items-center justify-center rounded-full bg-white border border-gray-200 shadow-lg text-gray-600"
           >
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -144,6 +131,11 @@ export default function Home() {
             </svg>
           </button>
         </div>
+      )}
+
+      {/* Export Modal */}
+      {showExport && (
+        <ExportModal expenses={expenses} onClose={() => setShowExport(false)} />
       )}
 
       {/* Mobile FAB */}

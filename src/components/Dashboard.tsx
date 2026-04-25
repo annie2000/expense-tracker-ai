@@ -7,13 +7,28 @@ import SpendingChart from "./SpendingChart";
 
 interface Props {
   expenses: Expense[];
+  onExport: () => void;
 }
 
-export default function Dashboard({ expenses }: Props) {
+export default function Dashboard({ expenses, onExport }: Props) {
   const stats = useExpenseStats(expenses);
 
   return (
     <div className="space-y-6">
+      {expenses.length > 0 && (
+        <div className="flex justify-end">
+          <button
+            onClick={onExport}
+            className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md hover:from-blue-700 hover:to-indigo-700 transition-all"
+          >
+            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Export Data
+          </button>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Total Spending"
