@@ -3,6 +3,7 @@
 import { Expense, CATEGORY_COLORS, CATEGORY_ICONS, Category } from "@/types/expense";
 import { formatCurrency } from "@/lib/format";
 import { useExpenseStats } from "@/hooks/useExpenses";
+import { exportToCSV } from "@/lib/storage";
 import SpendingChart from "./SpendingChart";
 
 interface Props {
@@ -14,6 +15,20 @@ export default function Dashboard({ expenses }: Props) {
 
   return (
     <div className="space-y-6">
+      {expenses.length > 0 && (
+        <div className="flex justify-end">
+          <button
+            onClick={() => exportToCSV(expenses)}
+            className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+          >
+            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Export Data
+          </button>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Total Spending"
