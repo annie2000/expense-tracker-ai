@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { useExpenses } from "@/hooks/useExpenses";
-import { exportToCSV } from "@/lib/storage";
 import ExpenseForm from "@/components/ExpenseForm";
 import ExpenseList from "@/components/ExpenseList";
 import Dashboard from "@/components/Dashboard";
+import CloudExportHub from "@/components/CloudExportHub";
 
-type Tab = "dashboard" | "expenses" | "add";
+type Tab = "dashboard" | "expenses" | "add" | "export";
 
 export default function Home() {
   const { expenses, loaded, addExpense, updateExpense, deleteExpense } =
@@ -40,32 +40,7 @@ export default function Home() {
               Expense<span className="text-blue-600">Tracker</span>
             </span>
           </div>
-          <div className="flex items-center gap-2">
-            {expenses.length > 0 && (
-              <button
-                onClick={() => {
-                  exportToCSV(expenses);
-                  showToast("CSV exported!");
-                }}
-                className="hidden sm:flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-              >
-                <svg
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                  />
-                </svg>
-                Export CSV
-              </button>
-            )}
-          </div>
+          <div className="flex items-center gap-2" />
         </div>
       </header>
 
@@ -75,6 +50,7 @@ export default function Home() {
             [
               { key: "dashboard", label: "Dashboard", icon: DashboardIcon },
               { key: "expenses", label: "Expenses", icon: ListIcon },
+              { key: "export", label: "Export Hub", icon: CloudIcon },
               { key: "add", label: "Add New", icon: PlusIcon },
             ] as const
           ).map(({ key, label, icon: Icon }) => (
@@ -111,6 +87,8 @@ export default function Home() {
           />
         )}
 
+        {tab === "export" && <CloudExportHub expenses={expenses} />}
+
         {tab === "add" && (
           <div className="mx-auto max-w-lg">
             <div className="rounded-xl border border-gray-200 bg-white p-6">
@@ -128,23 +106,6 @@ export default function Home() {
           </div>
         )}
       </main>
-
-      {/* Mobile Export Button */}
-      {expenses.length > 0 && (
-        <div className="sm:hidden fixed bottom-20 right-4 z-30">
-          <button
-            onClick={() => {
-              exportToCSV(expenses);
-              showToast("CSV exported!");
-            }}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white border border-gray-200 shadow-lg text-gray-600"
-          >
-            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-          </button>
-        </div>
-      )}
 
       {/* Mobile FAB */}
       {tab !== "add" && (
@@ -187,6 +148,14 @@ function ListIcon({ active }: { active: boolean }) {
   return (
     <svg className={`h-4 w-4 ${active ? "text-blue-600" : "text-gray-400"}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+    </svg>
+  );
+}
+
+function CloudIcon({ active }: { active: boolean }) {
+  return (
+    <svg className={`h-4 w-4 ${active ? "text-blue-600" : "text-gray-400"}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
     </svg>
   );
 }
